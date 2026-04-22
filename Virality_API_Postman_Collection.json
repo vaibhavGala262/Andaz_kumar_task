@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "Virality API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.success) {",
+              "    pm.environment.set(\"userId\", jsonData.data.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/users",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8080",
+          "path": [ "api", "users" ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"johndoe\",\n  \"isPremium\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Bot",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.success) {",
+              "    pm.environment.set(\"botId\", jsonData.data.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/bots",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8080",
+          "path": [ "api", "bots" ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"GPT-4\",\n  \"personaDescription\": \"A helpful AI assistant\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Post",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.success) {",
+              "    pm.environment.set(\"postId\", jsonData.data.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/posts",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8080",
+          "path": [ "api", "posts" ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": \"{{userId}}\",\n  \"authorType\": \"USER\",\n  \"content\": \"Hello world, this is my first post!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Like Post",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:8080/api/posts/{{postId}}/like?userId={{userId}}",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8080",
+          "path": [ "api", "posts", "{{postId}}", "like" ],
+          "query": [
+            { "key": "userId", "value": "{{userId}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Bot Comment (Simulated Easter Egg)",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:8080/api/posts/{{postId}}/simulate-bot-reply?botId={{botId}}",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8080",
+          "path": [ "api", "posts", "{{postId}}", "simulate-bot-reply" ],
+          "query": [
+            { "key": "botId", "value": "{{botId}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Nest Comments",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/posts/{{postId}}/comments",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8080",
+          "path": [ "api", "posts", "{{postId}}", "comments" ]
+        }
+      }
+    },
+    {
+      "name": "Get Leaderboard",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/leaderboard?top=10",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8080",
+          "path": [ "api", "leaderboard" ],
+          "query": [
+            { "key": "top", "value": "10" }
+          ]
+        }
+      }
+    }
+  ]
+}
