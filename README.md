@@ -64,6 +64,37 @@ Navigate to `http://localhost:8080/swagger-ui.html`
 | `leaderboard:posts` | Sorted Set | Ranks posts by mapped virality score. |
 | `ratelimit:{ip}` | String (Integer) | Interceptor IP window limiting. |
 
+## How Lua Script Guarantees Atomicity (Horizontal Cap)
+
+The horizontal cap prevents more than 100 bot comments per post. This is implemented using a **Lua script** executed atomically via Redis `EVAL`:
+
+```lua
+local count = redis.call('INCR', KEYS[1])
+if count > tonumber(ARGV[1]) then
+  redis.call('DECR', KEYS[1])
+  return 0
+end
+return count
+```
+
+### Why This Is Atomic (No Race Conditions)
+
+1. **Single Operation**: Redis executes the entire Lua script as a single atomic operation. No other Redis command can interleave.
+
+2. **Check-Then-Act in One Step**: The script does INCR, check, and (if needed) DECR all in one atomic call. 
+
+3. **Traditional approach would fail**:
+   ```java
+   // THIS CAUSES RACE CONDITIONS - DON'T DO THIS:
+   Long count = redis.get(key);    // Step 1: Read
+   if (count >= 100) return 429;    // Step 2: Check  
+   redis.increment(key);           // Step 3: Write  ← Race window here!
+   ```
+
+4. **With Lua script**: The 101st concurrent request gets `0` (and 429 response) because the script atomically increments first, then checks if over limit, then rolls back if needed.
+
+This guarantees exactly 100 bot comments max - no matter how many concurrent requests hit the API simultaneously. |
+
 ## Concurrency Testing (Apache Bench)
 
 To test the Lua Atomic limit on bot count (horizontal cap):
